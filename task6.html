@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Expense calculator</title>
+</head>
+<body style="margin: 0; padding: 3% 5%; background-color: #0f0e17; color: #fffffe; font-family: 'Segoe UI', system-ui, sans-serif;">
+  
+  <div>
+    <h1 style="margin: 0 0 5px 0; font-size: 2.5rem; color: #fffffe;">Expense Tracker</h1>
+    <h3 style="margin: 0; font-weight: 400; color: #a7a9be;">DashBoard</h3>
+  </div>
+
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 3%; gap: 20px;">
+    
+    <div style="flex: 1; text-align: center; background-color: #16161a; border: 1px solid #242629; border-radius: 16px; padding: 24px; box-sizing: border-box; position: relative;"> 
+      <h2 style="margin: 0 0 10px 0; font-size: 1.1rem; color: #94a1b2; text-transform: uppercase; letter-spacing: 1px;">Total Balance</h2>  
+      <span id="total" style="font-size: 1.8rem; font-weight: bold; color: #fffffe;">$0.00</span>  
+    </div>
+
+    <div style="flex: 1; text-align: center; background-color: #16161a; border: 1px solid #242629; border-radius: 16px; padding: 24px; box-sizing: border-box; position: relative;">
+      <h2 style="margin: 0 0 10px 0; font-size: 1.1rem; color: #94a1b2; text-transform: uppercase; letter-spacing: 1px;">Total Income</h2>
+      <span id="income" style="font-size: 1.8rem; font-weight: bold; color: #2cb67d;">$0.00</span>  
+    </div>
+
+    <div style="flex: 1; text-align: center; background-color: #16161a; border: 1px solid #242629; border-radius: 16px; padding: 24px; box-sizing: border-box; position: relative;">
+      <h2 style="margin: 0 0 10px 0; font-size: 1.1rem; color: #94a1b2; text-transform: uppercase; letter-spacing: 1px;">Total Expense</h2>
+      <span id="expense" style="font-size: 1.8rem; font-weight: bold; color: #e53170;">$0.00</span>  
+    </div>
+
+  </div>
+
+  <div style="display: flex; align-items: flex-start; justify-content: space-between; margin-top: 3%; gap: 4%;">
+    
+    <div style="width: 48%; background-color: #16161a; border: 1px solid #242629; border-radius: 16px; padding: 32px; box-sizing: border-box;">
+      <h2 style="margin-top: 0; color: #fffffe; font-size: 1.5rem;">Add new transaction</h2>
+
+      <h4 style="margin: 16px 0 8px 0; color: #94a1b2; font-size: 0.9rem;">Title</h4>
+      <input type="text" id="text" placeholder="Enter title..." style="width: 100%; padding: 12px; background-color: #242629; border: 1px solid #4a4a4a; border-radius: 8px; color: #fffffe; box-sizing: border-box; font-size: 1rem; margin-bottom: 10px;" />
+        
+      <h4 style="margin: 16px 0 8px 0; color: #94a1b2; font-size: 0.9rem;">Amount</h4>
+      <input type="number" id="num" placeholder="Enter amount..." style="width: 100%; padding: 12px; background-color: #242629; border: 1px solid #4a4a4a; border-radius: 8px; color: #fffffe; box-sizing: border-box; font-size: 1rem; margin-bottom: 15px;" />
+      
+      <button id="t" onclick="scrol('h')" style="width: 100%; background-color: #7f5af0; color: #fffffe; border: none; padding: 12px; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer;">Type</button>
+      
+      <div id="h" style="display: none; background-color: #242629; padding: 12px; border-radius: 8px; margin-top: 10px;">
+        <button onclick="sel('Expense')" style="margin: 5px 0;width: 100%; padding: 8px; border: none; border-color:#e1316f ; background-color:#e1316f ; color: #511127;border-radius: 8px; cursor: pointer;">Expense</button>
+        <br>
+        <button onclick="sel('Income')" style="margin: 5px 0;width: 100%; padding: 8px; border: none;border-color:#2cb67d ; background-color:#2cb67d ;color: #135439;border-radius: 8px; cursor: pointer;">Income</button>
+      </div>
+      
+      <button onclick="newTrans()" style="border: none; margin: 15px 0 5px 0; width:100% ; text-align: center; background-color: #2cb67d; color: #fffffe; padding: 10px; border-radius: 8px; font-size: 1.1rem; cursor: pointer;">ADD transaction</button>
+    </div>
+
+    <div id="history-box" style="width: 48%; min-height: 250px; background-color: #16161a; border: 1px solid #242629; border-radius: 16px; padding: 32px; box-sizing: border-box; position: relative;">
+      <h2 style="margin-top: 0; color: #94a1b2; font-size: 1.3rem; margin-bottom: 20px;">History</h2>
+    </div>
+
+  </div>
+
+  <script>
+    // Initialize history data array from LocalStorage if it exists
+    let historyData = JSON.parse(localStorage.getItem('trackerHistory')) || [];
+
+    // Run this right away to load any saved transactions when the page opens
+    renderUI();
+
+    function scrol(current){
+      const type = document.getElementById('h');
+      if(type.style.display == "none" || type.style.display == ""){
+        type.style.display = "block";
+      } else {
+        type.style.display = "none";
+      }
+    }
+
+    function sel(current){
+        const t = document.getElementById('t');
+        const h = document.getElementById('h');
+        t.innerText = current;
+        h.style.display = 'none';
+    }
+
+    function newTrans(){
+      const query = parseFloat(document.getElementById('num').value.trim());
+      const title = document.getElementById('text').value.trim();
+      const flag = document.getElementById('t').innerText.trim();
+
+      if(isNaN(query) || title === "") {
+        alert("Please enter a valid amount and title");
+        return;
+      }
+      if(flag !== "Income" && flag !== "Expense") {
+        alert("Please select a transaction type first!");
+        return;
+      }
+
+      // Create object with a unique id using timestamp
+      const newTransaction = {
+        id: Date.now(), 
+        title: title,
+        amount: query,
+        type: flag
+      };
+
+      // Push to history data array (and keep max 4 items as per your rolling logic)
+      historyData.unshift(newTransaction);
+      if(historyData.length > 4) {
+        historyData.pop();
+      }
+
+      // Save to localStorage
+      localStorage.setItem('trackerHistory', JSON.stringify(historyData));
+
+      // Re-render dashboard totals and history items
+      renderUI();
+
+      // Reset inputs
+      document.getElementById('num').value = "";
+      document.getElementById('text').value = "";
+      document.getElementById('t').innerText = "Type";
+    }
+
+    // New Delete Function: Filters out selected item and updates UI
+    function deleteTrans(id){
+      historyData = historyData.filter(item => item.id !== id);
+      localStorage.setItem('trackerHistory', JSON.stringify(historyData));
+      renderUI();
+    }
+
+    // New UI Render Function: Keeps numbers synced and handles DOM building cleanly
+    function renderUI() {
+      const totalbalance = document.getElementById('total');
+      const income = document.getElementById('income');
+      const expense = document.getElementById('expense');
+      const historyBox = document.getElementById('history-box');
+
+      let cb = 0;
+      let ci = 0;
+      let ce = 0;
+
+      // Calculate totals by looping through the current items in our data matrix
+      historyData.forEach(item => {
+        if(item.type === "Income") {
+          ci += item.amount;
+        } else {
+          ce += item.amount;
+        }
+      });
+      cb = ci - ce;
+
+      // Push calculated values to dashboard boxes
+      income.innerText = "$" + ci.toFixed(2);
+      expense.innerText = "$" + ce.toFixed(2);
+      totalbalance.innerText = "$" + cb.toFixed(2);
+
+      // Rebuild the history list view HTML markup string
+      let htmlContent = `<h2 style="margin-top: 0; color: #94a1b2; font-size: 1.3rem; margin-bottom: 20px;">History</h2>`;
+      
+      for(let i = 0; i < historyData.length; i++) {
+        let currentItem = historyData[i];
+        let typeColor = currentItem.type === "Income" ? "#2cb67d" : "#e53170";
+        let sign = currentItem.type === "Income" ? "+" : "-";
+
+        htmlContent += `
+          <div style="display: flex; justify-content: space-between; align-items: center; background-color: #242629; margin-bottom: 12px; padding: 12px 16px; border-radius: 8px; border-left: 5px solid ${typeColor}">
+            <span style="font-weight: bold; color: #fffffe;">${currentItem.title}</span>
+            <div style="display: flex; align-items: center; gap: 15px;">
+              <span style="color: ${typeColor}; font-weight: bold;">${sign}$${currentItem.amount.toFixed(2)}</span>
+              <button onclick="deleteTrans(${currentItem.id})" style="background: none; border: none; color: #94a1b2; font-size: 1rem; cursor: pointer; padding: 0;" onmouseover="this.style.color='#e53170'" onmouseout="this.style.color='#94a1b2'">✕</button>
+            </div>
+          </div>
+        `;
+      }
+
+      historyBox.innerHTML = htmlContent;
+    }
+  </script>
+
+</body>
+</html>
